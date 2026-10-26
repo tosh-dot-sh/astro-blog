@@ -29,3 +29,7 @@ src/content/blog/.obsidian/
 
 # documentation
 docs/
+
+# tool artifacts
+.wrangler/
+.playwright-mcp/
