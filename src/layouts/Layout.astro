@@ -7,7 +7,7 @@ import { LiquidGlassEffect } from '../components/LiquidGlassEffect';
 import { getLocaleFromPath, getPathWithoutLocale, defaultLocale, supportedLocales } from '../i18n/utils';
 import { getTranslations } from '../i18n';
 import type { SupportedLocale } from '../types';
-import { generateMetaDescription, generateHreflangTags, generateStructuredData, generateCanonicalUrl, getSiteName } from '../lib/seo-utils';
+import { generateMetaDescription, generateHreflangTags, generateStructuredData, generateWebsiteStructuredData, generateCanonicalUrl, getSiteName, getOgLocale } from '../lib/seo-utils';
 import { ChatWidget } from '../components/chat/ChatWidget';
 
 interface Props {
@@ -18,9 +18,11 @@ interface Props {
   updatedDate?: string;
   availableLocales?: string[];
   slug?: string;
+  /** 検索エンジンに載せないページ（管理画面など） */
+  noindex?: boolean;
 }
 
-const { title, description = '', author, pubDate, updatedDate, availableLocales, slug } = Astro.props;
+const { title, description = '', author, pubDate, updatedDate, availableLocales, slug, noindex = false } = Astro.props;
 const currentYear = new Date().getFullYear();
 
 // Get current locale from URL
@@ -30,16 +32,17 @@ const translations = getTranslations(locale);
 const pathWithoutLocale = getPathWithoutLocale(currentPath);
 
 // Generate SEO metadata
-const metaDescription = generateMetaDescription(title, description);
-const siteUrl = import.meta.env.PUBLIC_SITE_URL || 'https://tosh.sh';
-const hreflangTags = availableLocales 
-  ? generateHreflangTags(slug || '', availableLocales, defaultLocale)
-  : [];
+const metaDescription = generateMetaDescription(title, description, locale);
+// availableLocales: このページが実在するロケール。指定が無いページは全ロケールで用意されている
+const hreflangTags = noindex
+  ? []
+  : generateHreflangTags(pathWithoutLocale, availableLocales ?? supportedLocales);
 const canonicalUrl = generateCanonicalUrl(currentPath);
 const siteName = getSiteName();
+const ogLocale = getOgLocale(locale);
 const structuredData = pubDate && author
-  ? generateStructuredData(title, description, author, pubDate, updatedDate)
-  : null;
+  ? generateStructuredData(title.replace(/ \| tosh\.sh$/, ''), metaDescription, author, pubDate, updatedDate, canonicalUrl, locale)
+  : generateWebsiteStructuredData(locale);
 ---
 
 <!doctype html>
@@ -55,7 +58,9 @@ const structuredData = pubDate && author
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
-    <link rel="canonical" href={canonicalUrl} />
+    {noindex ? <meta name="robots" content="noindex, nofollow" /> : <link rel="canonical" href={canonicalUrl} />}
+    <link rel="alternate" type="application/rss+xml" title="tosh.sh" href="/rss.xml" />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
 
     {/* hreflang tags for multilingual support */}
     {hreflangTags.length > 0 && hreflangTags.map(tag => (
@@ -68,7 +73,7 @@ const structuredData = pubDate && author
     <meta property="og:description" content={metaDescription} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:site_name" content={siteName} />
-    <meta property="og:locale" content={locale} />
+    <meta property="og:locale" content={ogLocale} />
     
     {/* Twitter */}
     <meta name="twitter:card" content="summary_large_image" />
