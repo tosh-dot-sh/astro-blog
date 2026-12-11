@@ -12,6 +12,7 @@ import TableOfContents from '../../../components/TableOfContents.astro';
 import MarkdownContent from '../../../components/markdown/MarkdownContent.astro';
 import type { BlogMetadata } from '../../../types/blog-metadata';
 import { filterDrafts } from '../../../lib/blog';
+import { getPostLocales } from '../../../lib/site-posts';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -251,10 +252,10 @@ if (useNewStructure) {
   const filePath = locale === metadata?.sourceLocale
     ? `src/content/blog/${slug}.md`
     : `src/content/blog/translations/${slug}.${locale}.md`;
-  githubFileUrl = `${repositoryUrl}/blob/main/${filePath}`;
+  githubFileUrl = `${repositoryUrl}/blob/HEAD/${filePath}`;
 } else {
   // 既存構造
-  githubFileUrl = `${repositoryUrl}/blob/main/src/content/blog/${fileName || slug + '.md'}`;
+  githubFileUrl = `${repositoryUrl}/blob/HEAD/src/content/blog/${fileName || slug + '.md'}`;
 }
 
 // Construct article URL for sharing
@@ -267,7 +268,7 @@ const articleUrl = new URL(articlePath, Astro.url.origin).toString();
 const xShareUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(articleUrl)}`;
 ---
 
-<Layout title={`${title} | tosh.sh`} description={description} author={author} pubDate={date}>
+<Layout title={`${title} | tosh.sh`} description={description} author={author} pubDate={date} availableLocales={getPostLocales(slug)}>
   <div class="container mx-auto px-4 py-8 sm:py-12 md:py-16 max-w-7xl">
     <div class="flex flex-col lg:flex-row gap-6 lg:gap-10">
       <aside class="hidden lg:block w-64 shrink-0">
