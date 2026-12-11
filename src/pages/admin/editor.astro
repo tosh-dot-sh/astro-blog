@@ -9,7 +9,7 @@ const token = url.searchParams.get('token');
 const isAuthorized = token === 'demo';
 ---
 
-<Layout title="Article Editor | tosh.sh">
+<Layout title="Article Editor | tosh.sh" noindex>
   <section class="container mx-auto px-4 py-8 sm:py-12">
     {isAuthorized ? (
       <div>
