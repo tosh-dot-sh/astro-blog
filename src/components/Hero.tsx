@@ -133,7 +133,7 @@ export function Hero({ name, title, bio, locale = defaultLocale, translations, a
             className="flex gap-4 items-center"
           >
             <motion.a
-              href="https://github.com/blueglasses1995"
+              href="https://github.com/tosh-dot-sh"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="GitHub"

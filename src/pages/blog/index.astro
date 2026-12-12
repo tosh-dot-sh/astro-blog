@@ -34,7 +34,7 @@ const locale: SupportedLocale = getLocaleFromPath(Astro.url.pathname);
 const translations = getTranslations(locale);
 ---
 
-<Layout title="ブログ | tosh.sh">
+<Layout title={`${translations.blog.title} | tosh.sh`} description={translations.blog.description}>
   <section class="container mx-auto px-4 py-8 sm:py-12 md:py-16">
     <div class="text-center mb-8 sm:mb-10 md:mb-12">
       <h1 class="font-serif text-3xl sm:text-4xl md:text-5xl font-bold mb-4 tracking-tight">ブログ記事</h1>

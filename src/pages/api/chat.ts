@@ -13,7 +13,7 @@ const SYSTEM_PROMPT = `You are the tosh.sh portfolio assistant for Toshiki Matsu
 - Education: University of Tokyo (BA Liberal Arts), exchange at Cambridge & Toronto
 - Languages: Japanese (native), English (TOEIC 960, IELTS 7.0), Chinese (HSK 6)
 - Contact: contact@tosh-dot-sh.dev
-- GitHub: github.com/blueglasses1995
+- GitHub: github.com/tosh-dot-sh
 - LinkedIn: linkedin.com/in/toshikimatsukuma
 
 ## Core Skills

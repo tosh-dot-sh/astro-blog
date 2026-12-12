@@ -5,7 +5,7 @@ export const profile: ProfileData = {
   title: 'Software Engineer',
   bio: '設計で手戻りを防ぎ、コードで即実行する。Web開発7年超のフルスタックエンジニア。10名チームのFEテックリードを経験。東京育ち、バンコク在住。ベジタリアン。昼休みは公園を散歩して日光浴するのが日課。旅行とビーチが好き。数学・会計・法律・哲学など、新しいことを学ぶのが何より好き。',
   email: 'contact@tosh-dot-sh.dev',
-  github: 'https://github.com/blueglasses1995',
+  github: 'https://github.com/tosh-dot-sh',
   linkedin: 'https://linkedin.com/in/toshikimatsukuma',
   location: 'Bangkok, Thailand',
   avatar: '/avatar.jpg',
@@ -117,7 +117,7 @@ export const projects: Project[] = [
     description: 'Astroアイランドアーキテクチャ、7言語対応i18n、知識グラフ可視化、AI翻訳パイプラインを備えた技術ブログ。',
     image: '/projects/blog.jpg',
     tags: ['Astro', 'React', 'TypeScript', 'TailwindCSS', 'Cytoscape.js'],
-    demoUrl: 'https://tosh.sh',
+    demoUrl: 'https://blog.tosh-dot-sh.dev',
     featured: true,
   },
   {
@@ -127,7 +127,7 @@ export const projects: Project[] = [
     image: '/projects/career-pipeline.jpg',
     tags: ['SQLite', 'TypeScript', 'MCP', 'Claude Code'],
     demoUrl: 'https://career-pipeline-docs.vercel.app',
-    githubUrl: 'https://github.com/blueglasses1995/career-pipeline',
+    githubUrl: 'https://github.com/tosh-dot-sh/career-pipeline',
     featured: true,
   },
 ];
