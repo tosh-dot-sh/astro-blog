@@ -19,6 +19,7 @@ import {
 import { cn } from '@/lib/utils';
 import type { SupportedLocale } from '../types';
 import { getSkillAliases, findSkillDef } from './skills/skills-data';
+import { compareText } from '../lib/compare';
 
 type SortKey = 'updated-desc' | 'updated-asc' | 'created-desc' | 'created-asc';
 type DateFilterMode = 'updated' | 'created';
@@ -153,7 +154,7 @@ export function BlogFilterPanel({
     posts.forEach((post) => {
       (post.tags ?? []).forEach((tag) => tags.add(tag));
     });
-    return Array.from(tags).sort((a, b) => a.localeCompare(b));
+    return Array.from(tags).sort(compareText);
   }, [posts]);
 
   useEffect(() => {
@@ -177,7 +178,7 @@ export function BlogFilterPanel({
     posts.forEach((post) => {
       categories.add(post.category ?? mergedLabels.categoryFallback);
     });
-    return Array.from(categories).sort((a, b) => a.localeCompare(b));
+    return Array.from(categories).sort(compareText);
   }, [posts, mergedLabels.categoryFallback]);
 
   const categorySubcategoryMap = useMemo(() => {
@@ -459,7 +460,7 @@ export function BlogFilterPanel({
                     {isExpanded && hasSubcategories && (
                       <div className="pl-5 flex flex-wrap gap-2">
                         {Array.from(subcategories)
-                          .sort((a, b) => a.localeCompare(b))
+                          .sort(compareText)
                           .map((subcategory) => {
                             const subActive = selectedSubcategories.includes(subcategory);
                             return (

@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { SupportedLocale } from '../types';
+import { compareText } from '../lib/compare';
 
 type BlogPost = {
   title: string;
@@ -80,12 +81,12 @@ export function BlogTree({ posts, currentSlug, locale = 'ja', className }: BlogT
     });
 
     const sortNode = (node: TreeNode): TreeNode => {
-      node.posts.sort((a, b) => a.title.localeCompare(b.title));
+      node.posts.sort((a, b) => compareText(a.title, b.title));
       const sortedChildren = Array.from(node.children.values())
         .map(sortNode)
         .sort((a, b) => {
           if (a.kind !== b.kind) return a.kind === 'category' ? -1 : 1;
-          return a.name.localeCompare(b.name);
+          return compareText(a.name, b.name);
         });
       node.children = new Map(sortedChildren.map((c) => [`${c.kind}:${c.name}`, c]));
       return node;
@@ -93,7 +94,7 @@ export function BlogTree({ posts, currentSlug, locale = 'ja', className }: BlogT
 
     return Array.from(root.values())
       .map(sortNode)
-      .sort((a, b) => a.name.localeCompare(b.name));
+      .sort((a, b) => compareText(a.name, b.name));
   }, [posts]);
 
   const getCategoryUrl = (category: string) => {
@@ -156,7 +157,7 @@ export function BlogTree({ posts, currentSlug, locale = 'ja', className }: BlogT
 
     const childrenNodes = Array.from(node.children.values()).sort((a, b) => {
       if (a.kind !== b.kind) return a.kind === 'category' ? -1 : 1;
-      return a.name.localeCompare(b.name);
+      return compareText(a.name, b.name);
     });
 
     if (!canExpand) {
