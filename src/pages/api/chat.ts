@@ -55,7 +55,7 @@ function buildMessages(messages: ChatMessage[]): ChatMessage[] {
 }
 
 async function tryWorkersAI(ai: any, messages: ChatMessage[]): Promise<string> {
-  const result = await ai.run('@cf/meta/llama-3.1-8b-instruct', {
+  const result = await ai.run('@cf/meta/llama-4-scout-17b-16e-instruct', {
     messages: buildMessages(messages),
     max_tokens: 300,
   });
