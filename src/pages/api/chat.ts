@@ -1,6 +1,5 @@
 import type { APIContext } from 'astro';
-import OpenAI from 'openai';
-import type { ChatCompletionMessageParam } from 'openai/resources/chat/completions';
+import { getClientIp, withinRateLimit, tooManyRequests, notifyOwner } from '../../lib/api-guard';
 
 export const prerender = false;
 
@@ -47,88 +46,91 @@ const SYSTEM_PROMPT = `You are the tosh.sh portfolio assistant for Toshiki Matsu
 
 type ChatMessage = { role: 'system' | 'user' | 'assistant'; content: string };
 
-function buildMessages(messages: ChatMessage[]): ChatMessage[] {
-  return [
-    { role: 'system', content: SYSTEM_PROMPT },
-    ...messages.slice(-10),
-  ];
+const MODEL = '@cf/meta/llama-4-scout-17b-16e-instruct';
+
+// 乱用と料金の対策
+const MAX_HISTORY = 10; // 送る会話の件数
+const MAX_CONTENT_LENGTH = 1000; // 1件あたりの文字数
+const LIMIT_PER_MINUTE = 10; // IPごと
+const LIMIT_PER_DAY = 100; // IPごと
+
+function json(body: unknown, status: number): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
 }
 
-async function tryWorkersAI(ai: any, messages: ChatMessage[]): Promise<string> {
-  const result = await ai.run('@cf/meta/llama-4-scout-17b-16e-instruct', {
-    messages: buildMessages(messages),
+/** クライアントから来た会話を検証する。system ロールは受け付けない（指示の差し替えを防ぐ）。 */
+function sanitizeMessages(input: unknown): ChatMessage[] | null {
+  if (!Array.isArray(input) || input.length === 0) return null;
+  const cleaned: ChatMessage[] = [];
+  for (const m of input.slice(-MAX_HISTORY)) {
+    if (!m || typeof m !== 'object') return null;
+    const { role, content } = m as { role?: unknown; content?: unknown };
+    if (role !== 'user' && role !== 'assistant') return null;
+    if (typeof content !== 'string' || content.trim() === '') return null;
+    cleaned.push({ role, content: content.slice(0, MAX_CONTENT_LENGTH) });
+  }
+  return cleaned;
+}
+
+async function runWorkersAI(ai: any, messages: ChatMessage[]): Promise<string> {
+  const result = await ai.run(MODEL, {
+    messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...messages],
     max_tokens: 300,
   });
   if (!result?.response) throw new Error('Empty Workers AI response');
   return result.response;
 }
 
-async function tryOpenAI(messages: ChatMessage[], apiKey: string): Promise<string> {
-  const openai = new OpenAI({ apiKey });
-  const completion = await openai.chat.completions.create({
-    model: 'gpt-4o-mini',
-    messages: buildMessages(messages) as ChatCompletionMessageParam[],
-    max_tokens: 300,
-    temperature: 0.7,
-  });
-  const content = completion.choices[0]?.message?.content;
-  if (!content) throw new Error('Empty OpenAI response');
-  return content;
-}
-
 export async function POST(context: APIContext) {
+  const runtime = (context.locals as any).runtime;
+  const env = runtime?.env;
+  const waitUntil = (p: Promise<unknown>) => runtime?.ctx?.waitUntil?.(p) ?? p;
+
+  const ip = getClientIp(context.request);
+  if (!(await withinRateLimit('chat-minute', ip, LIMIT_PER_MINUTE, 60))) {
+    return tooManyRequests('Too many messages. Please wait a minute.', 60);
+  }
+  if (!(await withinRateLimit('chat-day', ip, LIMIT_PER_DAY, 86400))) {
+    return tooManyRequests('Daily message limit reached. Please try again tomorrow.', 3600);
+  }
+
+  let messages: ChatMessage[] | null;
   try {
-    const { messages } = await context.request.json();
-    if (!messages || !Array.isArray(messages) || messages.length === 0) {
-      return new Response(
-        JSON.stringify({ error: 'Messages are required' }),
-        { status: 400, headers: { 'Content-Type': 'application/json' } }
-      );
-    }
+    messages = sanitizeMessages((await context.request.json())?.messages);
+  } catch {
+    messages = null;
+  }
+  if (!messages) return json({ error: 'Messages are required' }, 400);
 
-    // 1. Try Cloudflare Workers AI (free tier)
-    const runtime = (context.locals as any).runtime;
-    if (runtime?.env?.AI) {
-      try {
-        const content = await tryWorkersAI(runtime.env.AI, messages);
-        return new Response(
-          JSON.stringify({ content, provider: 'workers-ai' }),
-          { status: 200, headers: { 'Content-Type': 'application/json' } }
-        );
-      } catch (e) {
-        console.warn('Workers AI failed, falling back to OpenAI:', e);
-      }
-    }
-
-    // 2. Fallback to OpenAI
-    const openaiKey = runtime?.env?.OPENAI_API_KEY || import.meta.env.OPENAI_API_KEY;
-    if (!openaiKey) {
-      console.warn('OPENAI_API_KEY not configured');
-      return new Response(
-        JSON.stringify({ error: 'AI service unavailable. Please try again later.' }),
-        { status: 503, headers: { 'Content-Type': 'application/json' } }
-      );
-    }
-    try {
-      const content = await tryOpenAI(messages, openaiKey);
-      return new Response(
-        JSON.stringify({ content, provider: 'openai' }),
-        { status: 200, headers: { 'Content-Type': 'application/json' } }
-      );
-    } catch (e) {
-      console.warn('OpenAI also failed:', e);
-    }
-
-    // 3. Both failed
-    return new Response(
-      JSON.stringify({ error: 'AI service unavailable. Please try again later.' }),
-      { status: 503, headers: { 'Content-Type': 'application/json' } }
+  if (!env?.AI) {
+    waitUntil(
+      notifyOwner(env, 'chat-no-binding', '[tosh.sh] AIチャット: Workers AI のバインディングがありません',
+        'Cloudflare Pages の設定で、Workers AI のバインディング（変数名 AI）が外れている可能性があります。'),
     );
-  } catch (error) {
-    console.error('Chat API error:', error);
-    return new Response(
-      JSON.stringify({ error: 'Failed to generate response' }),
-      { status: 500, headers: { 'Content-Type': 'application/json' } }
+    return json({ error: 'AI service unavailable. Please try again later.' }, 503);
+  }
+
+  try {
+    const content = await runWorkersAI(env.AI, messages);
+    return json({ content, provider: 'workers-ai' }, 200);
+  } catch (e) {
+    const detail = e instanceof Error ? e.message : String(e);
+    console.error('Workers AI failed:', detail);
+    // 利用者の入力は通知に含めない
+    waitUntil(
+      notifyOwner(env, 'chat-workers-ai', '[tosh.sh] AIチャットでエラーが発生しました',
+        [
+          `モデル: ${MODEL}`,
+          `時刻: ${new Date().toISOString()}`,
+          `エラー: ${detail.slice(0, 500)}`,
+          '',
+          'モデルの提供終了（error 5028 など）や、利用枠の超過が考えられます。',
+          'この通知は同じ種類につき1時間に1回までです。',
+        ].join('\n')),
     );
+    return json({ error: 'AI service unavailable. Please try again later.' }, 503);
   }
 }

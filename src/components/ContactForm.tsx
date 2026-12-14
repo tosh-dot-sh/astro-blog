@@ -15,6 +15,8 @@ export function ContactForm({ locale = 'ja' }: ContactFormProps) {
     email: '',
     subject: '',
     message: '',
+    // スパム対策の隠し項目。人間には見えず、自動投稿ボットだけが埋める
+    website: '',
   });
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
@@ -161,7 +163,7 @@ export function ContactForm({ locale = 'ja' }: ContactFormProps) {
 
       if (data.success) {
         setStatus('success');
-        setFormData({ name: '', email: '', subject: '', message: '' });
+        setFormData({ name: '', email: '', subject: '', message: '', website: '' });
         // 3秒後にステータスをリセット
         setTimeout(() => setStatus('idle'), 3000);
       } else {
@@ -192,6 +194,10 @@ export function ContactForm({ locale = 'ja' }: ContactFormProps) {
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
+          <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', width: '1px', height: '1px', overflow: 'hidden' }}>
+            <label htmlFor="website">Website</label>
+            <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" value={formData.website} onChange={handleChange} />
+          </div>
           <div className="space-y-2">
             <label htmlFor="name" className="text-sm font-medium">
               {t.name} <span className="text-destructive">*</span>
@@ -199,6 +205,7 @@ export function ContactForm({ locale = 'ja' }: ContactFormProps) {
             <Input
               id="name"
               name="name"
+              maxLength={100}
               type="text"
               placeholder={t.namePlaceholder}
               value={formData.name}
@@ -215,6 +222,7 @@ export function ContactForm({ locale = 'ja' }: ContactFormProps) {
             <Input
               id="email"
               name="email"
+              maxLength={254}
               type="email"
               placeholder={t.emailPlaceholder}
               value={formData.email}
@@ -231,6 +239,7 @@ export function ContactForm({ locale = 'ja' }: ContactFormProps) {
             <Input
               id="subject"
               name="subject"
+              maxLength={200}
               type="text"
               placeholder={t.subjectPlaceholder}
               value={formData.subject}
@@ -246,6 +255,7 @@ export function ContactForm({ locale = 'ja' }: ContactFormProps) {
             <Textarea
               id="message"
               name="message"
+              maxLength={5000}
               placeholder={t.messagePlaceholder}
               value={formData.message}
               onChange={handleChange}
