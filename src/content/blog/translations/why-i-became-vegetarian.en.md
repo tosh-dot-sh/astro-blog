@@ -1,4 +1,5 @@
 ---
+draft: true
 title: Why I Became Vegetarian
 description: This isn't about environmentalism or health. It's a story of the "constraint" I deliberately imposed on myself to avoid drifting in the sea of nihilism.
 pubDate: 2026-04-08

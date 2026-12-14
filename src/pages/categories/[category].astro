@@ -1,4 +1,5 @@
 ---
+import { isPublishedSlug, isPublishedEntry } from '../../lib/blog';
 import Layout from '../../layouts/Layout.astro';
 import { BlogCard } from '../../components/BlogCard';
 import type { BlogListItem } from '../../components/BlogFilterPanel';
@@ -6,7 +7,7 @@ import type { BlogListItem } from '../../components/BlogFilterPanel';
 import { getCollection } from 'astro:content';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('blog');
+  const posts = await getCollection('blog', isPublishedEntry);
 
   // Helper to process posts
   const processPosts = (allPosts: any[]) => {
