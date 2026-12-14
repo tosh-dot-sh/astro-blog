@@ -1,0 +1,65 @@
+---
+// プライバシーポリシー本文（日本語・英語）。
+// 実際の処理と合わせること：問い合わせフォーム（Resend経由でメール送信）、AIチャット（Cloudflare Workers AI）、
+// Cloudflare のアクセス集計、回数制限のための IP の一時的な利用、Google Fonts、テーマ設定の localStorage。
+interface Props { locale: 'ja' | 'en' }
+const { locale } = Astro.props;
+const updated = '2026-12-14';
+---
+{locale === 'ja' ? (
+  <article class="prose prose-neutral dark:prose-invert max-w-none">
+    <h1>プライバシーポリシー</h1>
+    <p>tosh.sh（以下「本サイト」）は、松熊利樹が運営する個人のサイトです。本サイトでの個人情報の扱いを次のとおり定めます。</p>
+
+    <h2>1. お問い合わせフォーム</h2>
+    <p>お名前、メールアドレス、件名、メッセージを受け取ります。これらはメール配信サービス Resend を通じて運営者のメールボックスに届き、お問い合わせへの返信のためだけに使います。第三者に提供したり、広告やメールマガジンに使ったりはしません。</p>
+
+    <h2>2. AIチャット</h2>
+    <p>チャットに入力した内容は、回答を作るために Cloudflare Workers AI に送られます。本サイトは会話の内容を保存しません。氏名や連絡先などの個人情報は入力しないでください。</p>
+
+    <h2>3. アクセスの集計</h2>
+    <p>本サイトは Cloudflare 上で動いており、Cloudflare のサーバーでアクセス数などを集計しています。この集計のために Cookie は使いません。</p>
+
+    <h2>4. 乱用の防止</h2>
+    <p>フォームとチャットの大量送信を防ぐため、送信元の IP アドレスをもとに回数を数えます。この情報は数え終わると（最長24時間で）自動的に消え、個人の特定には使いません。</p>
+
+    <h2>5. 外部サービス</h2>
+    <p>文字の表示に Google Fonts を使っているため、ページを開くと、お使いのブラウザから Google のサーバーへの通信が発生します。</p>
+
+    <h2>6. ブラウザへの保存</h2>
+    <p>ライト・ダークの表示設定を、お使いのブラウザ（localStorage）に保存します。運営者に送られることはありません。</p>
+
+    <h2>7. お問い合わせ窓口</h2>
+    <p>このポリシーや個人情報の扱いについては、<a href="mailto:contact@tosh-dot-sh.dev">contact@tosh-dot-sh.dev</a> までご連絡ください。</p>
+
+    <p class="text-sm text-muted-foreground">最終更新日：{updated}</p>
+  </article>
+) : (
+  <article class="prose prose-neutral dark:prose-invert max-w-none">
+    <h1>Privacy Policy</h1>
+    <p>tosh.sh (the "Site") is a personal website run by Toshiki Matsukuma. This policy explains how the Site handles personal information.</p>
+
+    <h2>1. Contact form</h2>
+    <p>We receive your name, email address, subject and message. They are delivered to the owner's mailbox through the email service Resend and are used only to reply to you. They are not shared with third parties or used for advertising or newsletters.</p>
+
+    <h2>2. AI chat</h2>
+    <p>What you type in the chat is sent to Cloudflare Workers AI to generate a reply. The Site does not store the conversation. Please do not enter personal information such as your name or contact details.</p>
+
+    <h2>3. Traffic statistics</h2>
+    <p>The Site runs on Cloudflare, and Cloudflare's servers count visits and similar statistics. No cookies are used for this.</p>
+
+    <h2>4. Abuse prevention</h2>
+    <p>To prevent mass submissions to the form and the chat, requests are counted per IP address. These counts expire automatically (within 24 hours at most) and are not used to identify you.</p>
+
+    <h2>5. External services</h2>
+    <p>The Site uses Google Fonts, so opening a page makes your browser connect to Google's servers.</p>
+
+    <h2>6. Browser storage</h2>
+    <p>Your light/dark theme preference is stored in your browser (localStorage). It is not sent to the owner.</p>
+
+    <h2>7. Contact</h2>
+    <p>For questions about this policy or your personal information, email <a href="mailto:contact@tosh-dot-sh.dev">contact@tosh-dot-sh.dev</a>.</p>
+
+    <p class="text-sm text-muted-foreground">Last updated: {updated}</p>
+  </article>
+)}

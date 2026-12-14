@@ -1,0 +1,18 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PrivacyPolicy from '../../components/legal/PrivacyPolicy.astro';
+import { supportedLocales, defaultLocale } from '../../i18n/utils';
+
+export function getStaticPaths() {
+  // ルート（/privacy）は英語版。ここでは既定以外の言語（日本語）だけ作る
+  return supportedLocales
+    .filter((locale) => locale !== defaultLocale)
+    .map((locale) => ({ params: { locale } }));
+}
+---
+
+<Layout title="プライバシーポリシー | tosh.sh" description="tosh.sh での、お問い合わせフォーム・AIチャット・アクセス集計における個人情報の扱いについて。">
+  <section class="container mx-auto px-4 py-16 max-w-3xl">
+    <PrivacyPolicy locale="ja" />
+  </section>
+</Layout>
