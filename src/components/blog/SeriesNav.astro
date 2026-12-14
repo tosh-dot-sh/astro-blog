@@ -1,0 +1,23 @@
+---
+// 記事が属するシリーズの案内。シリーズ内の他の記事と目次ページへのリンクを出す。
+import { getPostSeries } from '../../lib/series';
+interface Props { slug: string; locale: string }
+const { slug, locale } = Astro.props;
+const lang = locale === 'ja' ? 'ja' : 'en';
+const prefix = lang === 'ja' ? '/ja' : '';
+const info = getPostSeries(slug);
+---
+{info && info.posts.length > 1 && (
+  <nav class="my-8 rounded-lg border border-border bg-muted/30 p-5 not-prose" aria-label={info.series.title[lang]}>
+    <p class="text-xs text-muted-foreground mb-1">{lang === 'ja' ? 'シリーズ' : 'Series'}</p>
+    <a href={`${prefix}/series/${info.series.id}/`} class="font-bold hover:text-primary transition-colors no-underline">{info.series.title[lang]}</a>
+    <ol class="mt-3 space-y-1 text-sm list-decimal list-inside">
+      {info.posts.map((p) => {
+        const title = p.localized[lang]?.title ?? p.title;
+        return p.slug === slug
+          ? <li class="font-medium">{title}</li>
+          : <li><a href={`${prefix}/blog/${p.slug}/`} class="text-muted-foreground hover:text-primary transition-colors">{title}</a></li>;
+      })}
+    </ol>
+  </nav>
+)}

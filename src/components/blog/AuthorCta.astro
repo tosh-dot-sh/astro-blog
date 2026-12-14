@@ -1,0 +1,41 @@
+---
+// 記事の末尾に置く著者紹介と相談の導線。
+// ブログの目的は「読んだ人が仕事を頼みたい相手として信頼してくれること」なので、
+// 記事 → プロフィール → 問い合わせ の流れを各記事に用意する。
+interface Props { locale: string }
+const { locale } = Astro.props;
+const isJa = locale === 'ja';
+const aboutPath = isJa ? '/ja/about' : '/about';
+const t = isJa
+  ? {
+      heading: 'この記事を書いた人',
+      name: '松熊利樹',
+      bio: 'フルスタックエンジニア。Web開発7年超。設計から実装・インフラまで担当しています。',
+      offer: 'この記事のような設計の判断や技術選定、開発のご相談を受け付けています。',
+      profile: 'プロフィールを見る',
+      contact: '相談する',
+    }
+  : {
+      heading: 'About the author',
+      name: 'Toshiki Matsukuma',
+      bio: 'Full-stack engineer with 7+ years in web development, working from design through implementation and infrastructure.',
+      offer: 'I take on consulting and development work, including design decisions and technology choices like the ones in this article.',
+      profile: 'View profile',
+      contact: 'Get in touch',
+    };
+---
+<aside class="mt-10 rounded-lg border border-border bg-card p-5 sm:p-6 not-prose" aria-label={t.heading}>
+  <p class="text-xs font-medium text-muted-foreground mb-3">{t.heading}</p>
+  <div class="flex items-start gap-4">
+    <img src="/avatar.jpg" alt={t.name} width="56" height="56" loading="lazy" class="rounded-full w-14 h-14 object-cover shrink-0" />
+    <div class="min-w-0">
+      <p class="font-bold">{t.name}</p>
+      <p class="text-sm text-muted-foreground mt-1">{t.bio}</p>
+      <p class="text-sm mt-3">{t.offer}</p>
+      <div class="flex flex-wrap gap-2 mt-4">
+        <a href={aboutPath} class="inline-flex items-center px-3 py-1.5 rounded-md border text-sm hover:bg-accent transition-colors no-underline">{t.profile}</a>
+        <a href={`${aboutPath}#contact`} class="inline-flex items-center px-3 py-1.5 rounded-md bg-primary text-primary-foreground text-sm hover:opacity-90 transition-opacity no-underline">{t.contact}</a>
+      </div>
+    </div>
+  </div>
+</aside>

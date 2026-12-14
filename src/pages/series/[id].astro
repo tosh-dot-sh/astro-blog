@@ -1,0 +1,16 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import SeriesIndex from '../../components/blog/SeriesIndex.astro';
+import { SERIES } from '../../data/series';
+import { getSeriesPosts } from '../../lib/series';
+
+export function getStaticPaths() {
+  // 英語版の記事が1本以上あるシリーズだけ作る
+  return SERIES.filter((s) => getSeriesPosts(s.id).some((p) => p.locales.includes('en')))
+    .map((series) => ({ params: { id: series.id }, props: { series } }));
+}
+const { series } = Astro.props;
+---
+<Layout title={`${series.title.en} | tosh.sh`} description={series.description.en}>
+  <SeriesIndex series={series} locale="en" />
+</Layout>

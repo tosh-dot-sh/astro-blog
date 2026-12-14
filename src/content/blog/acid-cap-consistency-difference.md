@@ -1,4 +1,6 @@
 ---
+series: same-word-different-meaning
+seriesOrder: 1
 title: ACID特性とCAP定理の「C」は全くの別物である
 description: 分散システムについて学習していた時、「整合性」という言葉の意味で混乱しました。調べてみたら、ACIDとCAPの「Consistency」は同じ単語なのに全く違う概念を指していました。
 pubDate: 2026-02-27

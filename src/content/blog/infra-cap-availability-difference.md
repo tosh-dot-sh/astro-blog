@@ -1,4 +1,6 @@
 ---
+series: same-word-different-meaning
+seriesOrder: 2
 title: CAP定理の「A」はインフラの「可用性」と全くの別物である
 description: 分散システムのCAP定理を学習していた時、「可用性」という言葉の意味が混乱しました。調べてみたら、インフラの「可用性」とCAP定理の「可用性」は同じ単語なのに全く違う概念でした。
 pubDate: 2026-02-27

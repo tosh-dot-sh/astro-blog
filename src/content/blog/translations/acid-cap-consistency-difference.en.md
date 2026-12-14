@@ -1,4 +1,6 @@
 ---
+series: same-word-different-meaning
+seriesOrder: 1
 title: The "C" in ACID and CAP Theorem Are Completely Different Concepts
 description: While learning about distributed systems, I was confused by the term "Consistency". I discovered that "Consistency" in ACID and CAP theorem, despite using the same word, refers to entirely different concepts.
 pubDate: 2026-02-27

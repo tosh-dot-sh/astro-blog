@@ -20,6 +20,10 @@ export interface SitePost {
   /** 言語ごとのタイトルと説明 */
   localized: Record<string, { title: string; description: string }>;
   sourceLocale: string;
+  /** 所属するシリーズの ID（src/data/series.ts）。front matter の series */
+  series?: string;
+  /** シリーズ内の並び順。front matter の seriesOrder（無ければ公開日順） */
+  seriesOrder?: number;
 }
 
 function fileName(p: string): string {
@@ -66,6 +70,8 @@ export function getSitePosts(): SitePost[] {
       locales,
       localized,
       sourceLocale,
+      series: typeof fm.series === 'string' ? fm.series : undefined,
+      seriesOrder: typeof fm.seriesOrder === 'number' ? fm.seriesOrder : undefined,
     });
   }
   return posts.sort((a, b) => b.pubDate.localeCompare(a.pubDate));

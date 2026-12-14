@@ -1,4 +1,6 @@
 ---
+series: same-word-different-meaning
+seriesOrder: 2
 title: The "A" in CAP Theorem Is Completely Different from Infrastructure "Availability"
 description: While learning about CAP theorem in distributed systems, I was confused by the meaning of "Availability". I discovered that infrastructure "availability" and CAP theorem "availability", despite using the same word, are entirely different concepts.
 pubDate: 2026-02-27

@@ -1,0 +1,21 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import SeriesIndex from '../../../components/blog/SeriesIndex.astro';
+import { SERIES } from '../../../data/series';
+import { getSeriesPosts } from '../../../lib/series';
+import { supportedLocales, defaultLocale } from '../../../i18n/utils';
+
+export function getStaticPaths() {
+  return supportedLocales
+    .filter((locale) => locale !== defaultLocale)
+    .flatMap((locale) =>
+      SERIES.filter((s) => getSeriesPosts(s.id).some((p) => p.locales.includes(locale)))
+        .map((series) => ({ params: { locale, id: series.id }, props: { series, locale } })),
+    );
+}
+const { series, locale } = Astro.props;
+const lang = locale === 'ja' ? 'ja' : 'en';
+---
+<Layout title={`${series.title[lang]} | tosh.sh`} description={series.description[lang]}>
+  <SeriesIndex series={series} locale={lang} />
+</Layout>

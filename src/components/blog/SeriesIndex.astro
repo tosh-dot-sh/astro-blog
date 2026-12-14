@@ -1,0 +1,22 @@
+---
+import { getSeriesPosts } from '../../lib/series';
+import type { SeriesDef } from '../../data/series';
+interface Props { series: SeriesDef; locale: 'ja' | 'en' }
+const { series, locale } = Astro.props;
+const prefix = locale === 'ja' ? '/ja' : '';
+const posts = getSeriesPosts(series.id).filter((p) => p.locales.includes(locale));
+---
+<section class="container mx-auto px-4 py-16 max-w-3xl">
+  <p class="text-sm text-muted-foreground mb-2">{locale === 'ja' ? 'シリーズ' : 'Series'}</p>
+  <h1 class="text-3xl font-bold mb-4">{series.title[locale]}</h1>
+  <p class="text-muted-foreground mb-10">{series.description[locale]}</p>
+  <ol class="space-y-6">
+    {posts.map((p, i) => (
+      <li class="border-b border-border pb-6">
+        <p class="text-xs text-muted-foreground mb-1">#{i + 1}</p>
+        <a href={`${prefix}/blog/${p.slug}/`} class="text-lg font-semibold hover:text-primary transition-colors">{p.localized[locale]?.title ?? p.title}</a>
+        <p class="text-sm text-muted-foreground mt-2">{p.localized[locale]?.description ?? p.description}</p>
+      </li>
+    ))}
+  </ol>
+</section>

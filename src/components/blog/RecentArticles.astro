@@ -1,0 +1,34 @@
+---
+// プロフィール・CV から記事へのリンク。経歴の主張に「書いたもの」という根拠を添える。
+import { getSitePosts } from '../../lib/site-posts';
+import { getSeries } from '../../data/series';
+interface Props { locale: string; limit?: number; variant?: 'page' | 'cv' }
+const { locale, limit = 4, variant = 'page' } = Astro.props;
+const lang = locale === 'ja' ? 'ja' : 'en';
+const prefix = lang === 'ja' ? '/ja' : '';
+const posts = getSitePosts().filter((p) => p.locales.includes(lang)).slice(0, limit);
+const t = lang === 'ja'
+  ? { heading: '技術記事', lead: '設計の判断や、実務で気づいたことを書いています。', all: '記事をすべて見る' }
+  : { heading: 'Writing', lead: 'Notes on design decisions and lessons from real projects.', all: 'See all articles' };
+---
+{posts.length > 0 && (
+  <section class={variant === 'cv' ? 'mb-8 sm:mb-10' : 'container mx-auto px-4 py-10 sm:py-16'} aria-labelledby="recent-articles-heading">
+    <div class={variant === 'cv' ? '' : 'max-w-3xl mx-auto'}>
+      <h2 id="recent-articles-heading" class={variant === 'cv' ? 'text-2xl font-bold mb-2 border-b pb-2' : 'font-serif text-2xl sm:text-3xl font-bold mb-2'}>{t.heading}</h2>
+      <p class="text-muted-foreground mb-6">{t.lead}</p>
+      <ul class="space-y-4">
+        {posts.map((p) => {
+          const series = getSeries(p.series);
+          return (
+            <li class="rounded-lg border border-border p-4 hover:bg-accent/40 transition-colors">
+              <a href={`${prefix}/blog/${p.slug}/`} class="font-semibold hover:text-primary transition-colors">{p.localized[lang]?.title ?? p.title}</a>
+              {series && <span class="ml-2 text-xs text-muted-foreground">({series.title[lang]})</span>}
+              <p class="text-sm text-muted-foreground mt-1">{p.localized[lang]?.description ?? p.description}</p>
+            </li>
+          );
+        })}
+      </ul>
+      <a href={`${prefix}/blog/`} class="inline-block mt-6 text-sm text-primary hover:underline">{t.all} →</a>
+    </div>
+  </section>
+)}

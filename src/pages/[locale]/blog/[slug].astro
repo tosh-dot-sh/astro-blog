@@ -1,4 +1,6 @@
 ---
+import SeriesNav from '../../../components/blog/SeriesNav.astro';
+import AuthorCta from '../../../components/blog/AuthorCta.astro';
 import { isPublishedSlug, isPublishedEntry } from '../../../lib/blog';
 import Layout from '../../../layouts/Layout.astro';
 import { Badge } from '../../../components/ui/badge';
@@ -341,6 +343,8 @@ const xShareUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(title)}&
       </div>
     </div>
     
+    <SeriesNav slug={slug} locale={locale} />
+    <AuthorCta locale={locale} />
     {relatedPosts.length > 0 && (
       <RelatedPosts 
         client:load
