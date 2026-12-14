@@ -10,7 +10,8 @@ import type { BlogMetadata } from '../src/types/blog-metadata';
 const SOURCE_DIR = path.join(process.cwd(), 'src/content/blog');
 const METADATA_DIR = path.join(process.cwd(), 'src/data/blog-metadata');
 const DEFAULT_SOURCE_LOCALE = process.env.SOURCE_LOCALE || 'ja';
-const ALL_LOCALES = (process.env.TARGET_LOCALES || 'en,zh,th,de,fr,es').split(',').filter(Boolean);
+// 公開言語は日本語と英語のみ（2026-12）
+const ALL_LOCALES = (process.env.TARGET_LOCALES || 'en').split(',').filter(Boolean);
 // すべてのサポート言語（ソース言語も含む）
 const SUPPORTED_LOCALES = [DEFAULT_SOURCE_LOCALE, ...ALL_LOCALES].filter((v, i, a) => a.indexOf(v) === i);
 

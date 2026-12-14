@@ -1,0 +1,19 @@
+---
+// 存在しないURLには、このページを 404 として返す。
+// （これが無いと Cloudflare Pages はトップページを 200 で返し、検索エンジンに重複ページと見なされる）
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="404 Not Found | tosh.sh" description="ページが見つかりません / Page not found" noindex>
+  <section class="container mx-auto px-4 py-24 max-w-2xl text-center">
+    <p class="font-mono text-6xl font-bold mb-6">404</p>
+    <h1 class="text-2xl font-bold mb-3">ページが見つかりません</h1>
+    <p class="text-muted-foreground mb-1">お探しのページは移動したか、削除された可能性があります。</p>
+    <p class="text-muted-foreground mb-10">The page you are looking for may have been moved or removed.</p>
+    <div class="flex flex-wrap justify-center gap-3">
+      <a href="/ja/blog/" class="px-4 py-2 rounded-md border hover:bg-accent transition-colors">ブログ記事一覧</a>
+      <a href="/blog/" class="px-4 py-2 rounded-md border hover:bg-accent transition-colors">Blog (English)</a>
+      <a href="/ja/" class="px-4 py-2 rounded-md border hover:bg-accent transition-colors">トップ / Home</a>
+    </div>
+  </section>
+</Layout>

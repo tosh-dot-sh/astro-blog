@@ -58,7 +58,7 @@ const structuredData = pubDate && author
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
-    {noindex ? <meta name="robots" content="noindex, nofollow" /> : <link rel="canonical" href={canonicalUrl} />}
+    {noindex ? <meta name="robots" content="noindex, follow" /> : <link rel="canonical" href={canonicalUrl} />}
     <link rel="alternate" type="application/rss+xml" title="tosh.sh" href="/rss.xml" />
     <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
 
@@ -162,6 +162,7 @@ const structuredData = pubDate && author
           </div>
           <div class="text-center text-sm text-muted-foreground border-t pt-8">
             <p>© {currentYear} tosh.sh {translations.common.allRightsReserved}</p>
+            <p class="mt-2"><a href={locale === defaultLocale ? '/privacy' : `/${locale}/privacy`} class="hover:text-primary transition-colors">{locale === 'ja' ? 'プライバシーポリシー' : 'Privacy Policy'}</a></p>
           </div>
         </div>
       </footer>

@@ -80,7 +80,7 @@ const { locale, posts, tag } = Astro.props;
 const translations = getTranslations(locale);
 ---
 
-<Layout title={`Tag: ${tag} | tosh.sh`}>
+<Layout title={`Tag: ${tag} | tosh.sh`} noindex={posts.length < 2}>
   <section class="container mx-auto px-4 py-16">
     <div class="mb-12">
         <div class="flex items-center gap-2 mb-4">

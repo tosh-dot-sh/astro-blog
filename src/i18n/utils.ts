@@ -1,7 +1,9 @@
 import type { SupportedLocale } from '../types';
 
 export const defaultLocale: SupportedLocale = 'en';
-export const supportedLocales: SupportedLocale[] = ['ja', 'en', 'zh', 'th', 'de', 'fr', 'es'];
+// 公開する言語は日本語と英語のみ（2026-12 に絞り込み）。
+// 型と翻訳ファイルは他言語分も残しているが、ページは生成しない。旧URLは public/_redirects で転送。
+export const supportedLocales: SupportedLocale[] = ['ja', 'en'];
 
 export const localeNames: Record<SupportedLocale, string> = {
   ja: '日本語',
