@@ -1,13 +1,15 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { format } from 'date-fns';
-import { ja, enUS, zhCN, th, de, fr, es } from 'date-fns/locale';
+import { ja, enUS } from 'date-fns/locale';
 import type { Locale } from 'date-fns';
-import * as dayPickerLocales from 'react-day-picker/locale';
+// 全言語を import すると数百KBになるため、公開している日本語と英語だけを読み込む
+import { ja as dayPickerJa, enUS as dayPickerEnUS } from 'react-day-picker/locale';
 import type { Locale as DayPickerLocale } from 'react-day-picker';
 import { Calendar as CalendarIcon, ChevronRight, ChevronDown } from 'lucide-react';
 import { BlogCard } from './BlogCard';
 import { Button } from './ui/button';
-import { Calendar } from './ui/calendar';
+// カレンダー（react-day-picker）は日付で絞り込むときだけ必要なので、開いたときに読み込む
+const Calendar = lazy(() => import('./ui/calendar').then((m) => ({ default: m.Calendar })));
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import {
   Select,
@@ -86,31 +88,11 @@ const getTimeValue = (value?: string | Date) => {
   return value instanceof Date ? value.getTime() : new Date(value).getTime();
 };
 
-const getDateFnsLocale = (locale?: SupportedLocale): Locale => {
-  const localeMap: Record<SupportedLocale, Locale> = {
-    ja: ja,
-    en: enUS,
-    zh: zhCN,
-    th: th,
-    de: de,
-    fr: fr,
-    es: es,
-  };
-  return localeMap[locale ?? 'ja'] ?? enUS;
-};
+const getDateFnsLocale = (locale?: SupportedLocale): Locale =>
+  locale === 'ja' || locale === undefined ? ja : enUS;
 
-const getDayPickerLocale = (locale?: SupportedLocale): DayPickerLocale => {
-  const localeMap: Record<SupportedLocale, DayPickerLocale> = {
-    ja: dayPickerLocales.ja,
-    en: dayPickerLocales.enUS,
-    zh: dayPickerLocales.zhCN,
-    th: dayPickerLocales.th,
-    de: dayPickerLocales.de,
-    fr: dayPickerLocales.fr,
-    es: dayPickerLocales.es,
-  };
-  return localeMap[locale ?? 'ja'] ?? dayPickerLocales.enUS;
-};
+const getDayPickerLocale = (locale?: SupportedLocale): DayPickerLocale =>
+  locale === 'ja' || locale === undefined ? dayPickerJa : dayPickerEnUS;
 
 const formatDate = (date: Date, locale?: SupportedLocale) => {
   const dateFnsLocale = getDateFnsLocale(locale);
@@ -371,6 +353,7 @@ export function BlogFilterPanel({
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-auto p-0 max-w-[calc(100vw-2rem)]" align="start">
+                <Suspense fallback={<div className="p-4 text-sm text-muted-foreground">…</div>}>
                 <Calendar
                   mode="single"
                   selected={startDate}
@@ -378,6 +361,7 @@ export function BlogFilterPanel({
                   locale={getDayPickerLocale(locale)}
                   weekStartsOn={getDayPickerLocale(locale)?.options?.weekStartsOn}
                 />
+                </Suspense>
               </PopoverContent>
             </Popover>
           </div>
@@ -401,6 +385,7 @@ export function BlogFilterPanel({
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-auto p-0 max-w-[calc(100vw-2rem)]" align="start">
+                <Suspense fallback={<div className="p-4 text-sm text-muted-foreground">…</div>}>
                 <Calendar
                   mode="single"
                   selected={endDate}
@@ -408,6 +393,7 @@ export function BlogFilterPanel({
                   locale={getDayPickerLocale(locale)}
                   weekStartsOn={getDayPickerLocale(locale)?.options?.weekStartsOn}
                 />
+                </Suspense>
               </PopoverContent>
             </Popover>
           </div>

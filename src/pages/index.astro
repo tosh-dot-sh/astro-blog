@@ -94,7 +94,8 @@ const featuredProjects = projects.filter(p => p.featured).slice(0, 3);
 
 <Layout title={`${translations.home.title} | tosh.sh`}>
   <!-- 3D Background -->
-  <FloatingShapes client:load />
+  {/* 3Dの装飾（three.js、約800KB）は、広い画面かつ動きを減らす設定でない場合だけ読み込む */}
+  <FloatingShapes client:media="(min-width: 768px) and (prefers-reduced-motion: no-preference)" />
 
   <!-- Hero Section -->
   <Hero client:load name={translations.hero.name} title={translations.hero.title} bio={translations.hero.bio} locale={locale} translations={translations} avatar={profile.avatar} />
