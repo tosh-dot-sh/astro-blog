@@ -1,0 +1,25 @@
+# 記事の公開前チェック（front matter・伏せ語・書き方）。
+# 伏せ語は GitHub の Secret「BLOG_DENYLIST」（カンマ区切り）で渡す。未設定なら伏せ語の検査は 0 語で行われる。
+name: Check posts
+
+on:
+  pull_request:
+    paths:
+      - 'src/content/blog/**'
+      - 'scripts/check-posts.mjs'
+  push:
+    branches: [main]
+    paths:
+      - 'src/content/blog/**'
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/check-posts.mjs
+        env:
+          BLOG_DENYLIST: ${{ secrets.BLOG_DENYLIST }}

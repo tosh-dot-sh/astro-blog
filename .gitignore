@@ -33,3 +33,6 @@ docs/
 # tool artifacts
 .wrangler/
 .playwright-mcp/
+
+# 記事の公開前チェックで使う伏せ語リスト（取引先名・人名など。リポジトリに入れない）
+.blog-denylist
