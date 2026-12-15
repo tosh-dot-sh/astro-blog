@@ -8,6 +8,12 @@ import { filterDrafts } from '../../lib/blog';
 
 // すべてのブログ記事を取得
 const posts = filterDrafts(await Astro.glob('../../content/blog/*.md'));
+// 一覧の言語に翻訳版があれば、そのタイトルと説明を使う（無ければ元記事のまま）
+const translationModules = import.meta.glob('../../content/blog/translations/*.md', { eager: true });
+const listLocale = 'en';
+const translatedFrontmatter = (slug: string): Record<string, any> | undefined =>
+  (Object.entries(translationModules).find(([file]) => file.endsWith(`/${slug}.${listLocale}.md`))?.[1] as any)?.frontmatter;
+
 const blogPosts: BlogListItem[] = posts
   .map((post) => {
     const frontmatter = post.frontmatter ?? {};
@@ -16,8 +22,8 @@ const blogPosts: BlogListItem[] = posts
     const slug = frontmatter.slug ?? post.file?.split('/').pop()?.replace('.md', '') ?? '';
 
     return {
-      title: frontmatter.title ?? slug,
-      description: frontmatter.description ?? '',
+      title: translatedFrontmatter(slug)?.title ?? frontmatter.title ?? slug,
+      description: translatedFrontmatter(slug)?.description ?? frontmatter.description ?? '',
       date: createdDate,
       updatedDate,
       readTime: frontmatter.readTime,
