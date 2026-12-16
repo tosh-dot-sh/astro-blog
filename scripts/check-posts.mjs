@@ -6,7 +6,8 @@
  *   - front matter の必須項目が無い（title, description, pubDate または date, author, category）
  *   - 伏せるべき語（業務委託の取引先名・人名など）が本文や front matter に含まれている
  *     伏せ語のリストはリポジトリに入れない。次のどちらかで渡す：
- *       ・環境変数 BLOG_DENYLIST（カンマ区切り）… GitHub Actions の Secret や Cloudflare の環境変数
+ *       ・環境変数 BLOG_DENYLIST（カンマ区切り）… 下書き作成時に、Claude のプロジェクトのドキュメント
+ *         claude/blog-denylist.md（週次タスクが自動で更新）から渡す。GitHub Actions の Secret でもよい
  *       ・リポジトリ直下の .blog-denylist（1行1語、# で始まる行は無視、.gitignore 済み）
  * 警告（ビルドは止めない）：
  *   - 書き方のルール（.claude/commands/tech-blog-editor.md）で禁止している表現
